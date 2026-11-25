@@ -380,11 +380,12 @@ struct SensorDetails: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("传感器明细").font(.title2.bold())
                     Text("\(model.snapshot.sensors.count) 项可用读数 · 每 2 秒更新").font(.caption).foregroundStyle(Palette.secondary)
+                    Text("\(Machine.model) · \(model.chip)").font(.caption).foregroundStyle(Palette.secondary).textSelection(.enabled)
                 }
                 Spacer()
                 Button("完成") { model.showSensors = false }.keyboardShortcut(.cancelAction)
             }
-            Text("控制温度取明确映射 CPU/GPU 温度的最高值，并非整机平均值。只有白名单中的项目参与温控；其他项仅展示，不凭键名前缀猜测 CPU/GPU。映射来源于公开资料，未知物理位置保留键名。")
+            Text("温度测点代表芯片区域，不与物理核心一一对应。只有标注“参与温控”的读数用于控制；M3 新映射测点先用于展示，控制继续使用 CPU 固件汇总温度。未知位置保留键名，不凭前缀推断。")
                 .font(.system(size: 12)).foregroundStyle(Palette.secondary).fixedSize(horizontal: false, vertical: true)
             Picker("类型", selection: $model.sensorKindFilter) {
                 Text("全部").tag("全部")

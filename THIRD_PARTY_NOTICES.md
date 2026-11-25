@@ -5,6 +5,9 @@
 FanCool's SMC key encodings and fan-control compatibility approach were developed
 with reference to [Stats](https://github.com/exelban/stats), particularly its
 [SMC implementation](https://github.com/exelban/stats/blob/master/SMC/smc.swift).
+Sensor names also reference its
+[sensor definitions](https://github.com/exelban/stats/blob/master/Modules/Sensors/values.swift).
+Mapping sources and interpretation are documented in [sensor mapping](docs/sensor-mapping.md).
 The upstream copyright and MIT license notice are retained below. This notice
 does not claim authorship of third-party material.
 

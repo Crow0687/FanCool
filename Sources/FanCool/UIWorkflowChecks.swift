@@ -170,6 +170,18 @@ func runUIWorkflowChecks() async throws {
     authorizationGate.closeSettings()
     try expect(!authorizationGate.showSettings, "pending authorization can be dismissed")
 
+    let m3Sensors = FanModel(demo: true)
+    m3Sensors.snapshot.sensors = ["TCMz", "Tp04", "Te04", "Tg0C", "Tf14"].compactMap {
+        SensorCatalog.reading(key: $0, chip: "Apple M3 Max", value: 55)
+    }
+    m3Sensors.sensorSearch = "GPU"
+    try expect(m3Sensors.filteredSensors.map(\.key) == ["Tg0C"], "M3 GPU probes are searchable as GPU instead of generic temperature")
+    m3Sensors.sensorSearch = "CPU"
+    try expect(m3Sensors.filteredSensors.count == 3, "M3 CPU area probes appear beside the firmware aggregate")
+    m3Sensors.sensorSearch = "Tp04"
+    try expect(m3Sensors.filteredSensors.first?.controlEligible == false, "new M3 display probes show their unchanged display-only control status")
+    m3Sensors.sensorSearch = "Tf14"
+    try expect(m3Sensors.filteredSensors.first?.group == "芯片", "ambiguous M3 Tf probes retain chip identity without invented CPU/GPU placement")
     count += try await runWakeResumeChecks()
     print("PASS: \(count) UI workflow checks using simulated hardware. No real SMC writes or authorization performed.")
 }

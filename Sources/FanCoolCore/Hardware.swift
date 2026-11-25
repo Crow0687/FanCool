@@ -253,12 +253,10 @@ public final class SMCHardware: FanHardware, FanRegisterAccess {
                 }
             }
         }
-        sensorKeys = keys.filter { key in
-            guard let kind = SensorCatalog.kind(for: key), let raw = try? value(key) else { return false }
-            let type = SMCCodec.name(raw.type).trimmingCharacters(in: .whitespaces)
-            guard type == "flt" || type.hasPrefix("sp") || type.hasPrefix("fp"), let number = try? number(key) else { return false }
-            return kind.accepts(number)
-        }.sorted()
+        sensorKeys = SensorCatalog.candidates(chip: chip, enumerated: keys) { key in
+            guard let raw = try? value(key) else { return nil }
+            return (SMCCodec.name(raw.type), Int(raw.size))
+        }
         temperatureKeys = sensorKeys?.filter { key in
             SensorCatalog.controlKeys(chip: chip).contains(key)
         }
@@ -266,10 +264,8 @@ public final class SMCHardware: FanHardware, FanRegisterAccess {
     public func sensors() -> [SensorReading] {
         discoverSensors()
         return (sensorKeys ?? []).compactMap { key in
-            guard let kind = SensorCatalog.kind(for: key), let value = try? number(key), kind.accepts(value) else { return nil }
-            let description = SensorCatalog.describe(key, chip: chip)
-            return SensorReading(key: key, name: description.name, group: description.group, kind: kind, value: value,
-                controlEligible: SensorCatalog.controlKeys(chip: chip).contains(key))
+            guard let value = try? number(key) else { return nil }
+            return SensorCatalog.reading(key: key, chip: chip, value: value)
         }
     }
     public func conflictingController() -> String? { ControllerConflict.current() }
