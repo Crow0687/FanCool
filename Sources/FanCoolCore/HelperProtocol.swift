@@ -3,14 +3,12 @@ import Security
 import Darwin
 
 public enum HelperIdentity {
-    // Compatibility identities are immutable: preserve installed authorization,
-    // ownership recovery and logs when product / module names change.
-    public static let appIdentifier = "local.minifan.app"
-    public static let helperIdentifier = "local.minifan.helper"
-    public static let service = "local.minifan.helper"
-    public static let executablePath = "/Library/PrivilegedHelperTools/local.minifan.helper"
-    public static let launchPlistPath = "/Library/LaunchDaemons/local.minifan.helper.plist"
-    public static let configurationDirectory = "/Library/Application Support/MiniFan"
+    public static let appIdentifier = "local.fancool.app"
+    public static let helperIdentifier = "local.fancool.helper"
+    public static let service = "local.fancool.helper"
+    public static let executablePath = "/Library/PrivilegedHelperTools/local.fancool.helper"
+    public static let launchPlistPath = "/Library/LaunchDaemons/local.fancool.helper.plist"
+    public static let configurationDirectory = "/Library/Application Support/FanCool"
     public static let configurationPath = configurationDirectory + "/authorization.json"
     public static let journalPath = configurationDirectory + "/control-state.json"
     public static let compatibilityLeasePath = configurationDirectory + "/fan-control-lease.json"

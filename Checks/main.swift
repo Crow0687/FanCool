@@ -176,6 +176,7 @@ recovered.recover(persisted)
 expect(journalHardware.manual.isEmpty, "helper restart releases journaled fans")
 expect(SensorCatalog.describe("Tp1h", chip: "Apple M2 Pro").name == "CPU 能效区温度测点 1", "M2 sensor naming uses its generation map without claiming a physical core")
 checks += runSensorMappingChecks()
+checks += try runIdentityMigrationChecks()
 expect(SensorCatalog.describe("ZZZZ", chip: "Apple M2 Pro").group == "其他", "unknown sensor location is not invented")
 expect(!SensorKind.temperature.accepts(.nan) && !SensorKind.temperature.accepts(200), "invalid temperatures never enter the sensor list")
 

@@ -84,6 +84,7 @@ final class HelperClient: FanControlClient {
     func heartbeat() async throws -> String? {
         let message = try await request(timeoutSeconds: 12) { $0.heartbeat(reply: $1) }
         isConnected = true
+        LegacyInstallation.finishUserPreferencesMigration()
         return message
     }
     func set(fan: Int, rpm: Double) async throws {

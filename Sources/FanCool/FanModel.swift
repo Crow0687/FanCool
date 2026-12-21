@@ -118,10 +118,10 @@ final class FanModel: ObservableObject {
     var canSaveProfile: Bool {
         !busy && (draftProfile != preferredProfile || (control.smartEnabled && control.smartProfile != draftProfile))
     }
-    var canRemoveHelper: Bool { !busy && (demo ? authorized : InstalledAuthorization.load() != nil) }
+    var canRemoveHelper: Bool { !busy && (demo ? authorized : InstalledAuthorization.load() != nil || LegacyInstallation.isPresent) }
     var authorizationTitle: String {
         if demo { return authorized ? "已授权" : "授权" }
-        return authorized ? "已授权" : (InstalledAuthorization.load() == nil ? "授权" : "更新授权")
+        return authorized ? "已授权" : (InstalledAuthorization.load() == nil && !LegacyInstallation.isPresent ? "授权" : "更新授权")
     }
     var averagePercent: Double? {
         let values = targetFans.compactMap(\.percentage)
@@ -190,6 +190,7 @@ final class FanModel: ObservableObject {
          helper: (any FanControlClient)? = nil, hardware: (any FanSampling)? = nil) {
         self.demo = demo; chip = demo ? "Apple M2 Pro" : Machine.chip
         self.helper = helper ?? HelperClient(); self.hardware = hardware ?? HardwareMonitor()
+        if !demo && preferences == nil { LegacyInstallation.migrateUserPreferences() }
         self.preferences = preferences ?? (demo ? nil : .standard)
         let savedData = self.preferences?.data(forKey: SavedFanSession.key)
         hasSavedSession = savedData != nil

@@ -33,7 +33,7 @@ struct SettingsView: View {
             authorization
             safety
             diagnostics
-            Text("FanCool \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.8.12")")
+            Text("FanCool \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.8.13")")
                 .font(.system(size: 10)).foregroundStyle(Palette.secondary)
         }.padding(.horizontal, 22).padding(.bottom, 22)
     }
@@ -97,6 +97,10 @@ struct SettingsView: View {
             }
             Text("读取转速和传感器无需管理员权限。安装或更新调速后台时，请在 macOS 弹窗中完成管理员认证，FanCool 不接收或保存密码。")
                 .font(.system(size: 12)).foregroundStyle(Palette.secondary).fixedSize(horizontal: false, vertical: true)
+            if !model.demo && LegacyInstallation.isPresent {
+                Text("检测到旧版后台。点击“更新授权”会先恢复系统控制，再迁移到 FanCool 后台，并保留已保存的模式和策略。")
+                    .font(.system(size: 12)).foregroundStyle(Palette.accent).fixedSize(horizontal: false, vertical: true)
+            }
             HStack {
                 Button(model.authorized ? "检查连接" : model.authorizationTitle, action: model.authorize)
                     .buttonStyle(PillButton()).disabled(model.busy).accessibilityIdentifier("authorize")
@@ -114,7 +118,7 @@ struct SettingsView: View {
             Text("保护与启动行为").font(.system(size: 15, weight: .semibold))
             Label("智能温度达到 90°C 时保持全速；连续达到 95°C 满 30 分钟或发生控制异常时交回系统。", systemImage: "thermometer.high")
             Label("主程序退出、失联或睡眠时，请求恢复系统控制。", systemImage: "shield.lefthalf.filled")
-            Label("启动默认启用已保存的智能策略；未授权或检查不通过时由系统管理。", systemImage: "power")
+            Label("启动恢复上次已应用的模式；首次使用默认智能。未授权或检查不通过时由系统管理。", systemImage: "power")
             Text("以上保护固定开启，静音策略也不会关闭保护。")
                 .foregroundStyle(Palette.secondary)
         }.font(.system(size: 11)).fixedSize(horizontal: false, vertical: true).settingsCard()
